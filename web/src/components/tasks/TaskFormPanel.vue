@@ -21,7 +21,11 @@ import type { Task, TaskPriority, TaskStatus } from '@/types/api'
  */
 const props = defineProps<{ task: Task | null }>()
 const open = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ saved: [task: Task] }>()
+const emit = defineEmits<{
+  saved: [task: Task]
+  /** 403 ou 404 : la tâche a été supprimée ou les droits ont changé. */
+  stale: []
+}>()
 
 const tasks = useTasksStore()
 const reference = useReferenceStore()
@@ -134,6 +138,7 @@ async function submit(): Promise<void> {
       toasts.error(apiError.message)
       open.value = false
       tasks.fetch()
+      emit('stale')
       return
     }
     error.value = apiError

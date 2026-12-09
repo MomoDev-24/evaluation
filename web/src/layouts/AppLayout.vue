@@ -54,8 +54,14 @@ async function logout(): Promise<void> {
         </RouterLink>
       </nav>
 
-      <div class="mt-auto flex items-center gap-3 rounded-2xl p-2 lg:bg-canvas">
-        <UserAvatar v-if="auth.user" :user="auth.user" class="hidden lg:inline-flex" />
+      <div
+        class="mt-auto flex flex-col items-center gap-3 rounded-2xl p-2 lg:flex-row lg:bg-canvas"
+      >
+        <UserAvatar
+          v-if="auth.user"
+          :user="auth.user"
+          :title="`${auth.user.name} · ${auth.user.role.label}`"
+        />
         <div v-if="auth.user" class="hidden min-w-0 flex-1 lg:block">
           <p class="truncate text-sm font-semibold">{{ auth.user.name }}</p>
           <p class="text-xs text-muted">{{ auth.user.role.label }}</p>
@@ -89,7 +95,7 @@ async function logout(): Promise<void> {
       </button>
     </header>
 
-    <main class="min-w-0 flex-1 p-4 md:p-8">
+    <main class="min-w-0 flex-1 p-4 md:p-6 lg:p-8">
       <RouterView />
     </main>
 

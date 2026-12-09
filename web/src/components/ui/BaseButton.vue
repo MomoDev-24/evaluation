@@ -25,7 +25,7 @@ const variants = {
     :type="type"
     :disabled="disabled || loading"
     :aria-busy="loading"
-    class="inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60"
+    class="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-60"
     :class="[variants[variant], { 'w-full': block }]"
   >
     <LoaderCircle v-if="loading" class="size-4 animate-spin" aria-hidden="true" />

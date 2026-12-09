@@ -8,8 +8,9 @@ import { formatDay, isOverdue } from '@/utils/format'
 import type { Task, TaskStatus } from '@/types/api'
 
 /**
- * Tableau des tâches (maquette 2). Colonnes secondaires masquées sur tablette ;
- * sur très petit écran, les tâches passent en cartes.
+ * Tableau des tâches (maquette 2) à partir de 1024 px, colonnes secondaires
+ * réservées aux grands écrans. En dessous (mobile, tablette en portrait),
+ * les tâches passent en cartes : une colonne, puis deux dès 640 px.
  */
 defineProps<{
   tasks: Task[]
@@ -30,8 +31,8 @@ const th = 'px-4 py-3 text-left text-xs font-semibold tracking-wide text-muted u
 </script>
 
 <template>
-  <!-- Tableau : tablette et ordinateur -->
-  <table class="hidden w-full border-separate border-spacing-0 md:table">
+  <!-- Tableau : à partir de 1024 px (ordinateur, tablette en paysage) -->
+  <table class="hidden w-full border-separate border-spacing-0 lg:table">
     <thead>
       <tr class="bg-canvas">
         <th :class="[th, 'hidden rounded-l-xl xl:table-cell']" scope="col">N°</th>
@@ -59,7 +60,12 @@ const th = 'px-4 py-3 text-left text-xs font-semibold tracking-wide text-muted u
           #{{ task.id }}
         </td>
         <td class="w-full min-w-48 border-b border-line px-4 py-3.5">
-          <p class="line-clamp-2 text-sm font-semibold text-ink">{{ task.title }}</p>
+          <RouterLink
+            :to="{ name: 'task', params: { id: task.id } }"
+            class="line-clamp-2 text-sm font-semibold text-ink hover:text-brand-600 hover:underline"
+          >
+            {{ task.title }}
+          </RouterLink>
           <p class="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
             <span
               class="size-2 rounded-full"
@@ -110,22 +116,37 @@ const th = 'px-4 py-3 text-left text-xs font-semibold tracking-wide text-muted u
     </tbody>
   </table>
 
-  <!-- Cartes : petit écran -->
-  <ul class="flex flex-col gap-3 md:hidden" :class="{ 'opacity-50': loading }">
-    <li v-for="task in tasks" :key="task.id" class="rounded-2xl border border-line p-4">
-      <div class="flex items-start justify-between gap-3">
-        <p class="text-sm font-semibold">{{ task.title }}</p>
-        <div class="flex items-center gap-1">
-          <TaskStatusMenu
-            :status="task.status.value"
-            :editable="task.can.change_status"
-            :saving="savingId === task.id"
-            @change="(status) => emit('statusChange', task, status)"
-          />
-          <TaskRowActions :task="task" @edit="emit('edit', task)" @delete="emit('delete', task)" />
-        </div>
+  <!-- Cartes : mobile et tablette en portrait -->
+  <div v-if="loading && !tasks.length" class="grid gap-3 sm:grid-cols-2 lg:hidden" aria-busy="true">
+    <div v-for="card in 4" :key="card" class="h-32 animate-pulse rounded-2xl bg-canvas" />
+  </div>
+  <ul
+    v-else
+    class="grid gap-3 transition-opacity sm:grid-cols-2 lg:hidden"
+    :class="{ 'opacity-50': loading }"
+  >
+    <li
+      v-for="task in tasks"
+      :key="task.id"
+      class="relative flex min-w-0 flex-col rounded-2xl border border-line p-4 transition hover:border-brand-200 hover:shadow-sm"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <!-- Lien étiré : toute la carte ouvre le détail, sauf les commandes posées au-dessus -->
+        <RouterLink
+          :to="{ name: 'task', params: { id: task.id } }"
+          class="line-clamp-2 text-sm font-semibold after:absolute after:inset-0 after:rounded-2xl"
+        >
+          {{ task.title }}
+        </RouterLink>
+        <TaskRowActions
+          class="relative z-10 -mt-1 -mr-2"
+          :task="task"
+          @edit="emit('edit', task)"
+          @delete="emit('delete', task)"
+        />
       </div>
-      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+
+      <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
         <span class="flex items-center gap-1.5">
           <span
             class="size-2 rounded-full"
@@ -134,9 +155,29 @@ const th = 'px-4 py-3 text-left text-xs font-semibold tracking-wide text-muted u
           ></span>
           {{ task.category.name }}
         </span>
-        <span :class="{ 'text-red-600': overdue(task) }">{{ formatDay(task.due_date) }}</span>
-        <TaskPriorityLabel :priority="task.priority.value" class="!text-xs" />
-        <UserAvatar v-if="task.assignee" :user="task.assignee" size="sm" class="ml-auto" />
+        <span
+          v-if="task.due_date"
+          class="inline-flex items-center gap-1 whitespace-nowrap"
+          :class="{ 'font-medium text-red-600': overdue(task) }"
+        >
+          <CalendarDays class="size-3.5" aria-hidden="true" />
+          {{ formatDay(task.due_date) }}
+          <span v-if="overdue(task)" class="sr-only">(en retard)</span>
+        </span>
+      </p>
+
+      <div class="mt-auto flex items-center justify-between gap-2 pt-3">
+        <div class="relative z-10 flex min-w-0 items-center gap-3">
+          <TaskStatusMenu
+            :status="task.status.value"
+            :editable="task.can.change_status"
+            :saving="savingId === task.id"
+            @change="(status) => emit('statusChange', task, status)"
+          />
+          <TaskPriorityLabel :priority="task.priority.value" class="!text-xs" />
+        </div>
+        <UserAvatar v-if="task.assignee" :user="task.assignee" size="sm" />
+        <span v-else class="text-xs whitespace-nowrap text-muted">Non assignée</span>
       </div>
     </li>
   </ul>

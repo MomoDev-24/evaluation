@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { Paginated, Resource, Task, TaskPriority, TaskStatus } from '@/types/api'
+import type { Paginated, Resource, Task, TaskComment, TaskPriority, TaskStatus } from '@/types/api'
 
 /** Paramètres de GET /api/tasks (voir docs/03-endpoints.md). */
 export interface TaskQuery {
@@ -37,6 +37,7 @@ export const tasksApi = {
     return data
   },
 
+  /** Détail d'une tâche, commentaires compris (du plus ancien au plus récent). */
   async get(id: number): Promise<Task> {
     const { data } = await api.get<Resource<Task>>(`/tasks/${id}`)
     return data.data
@@ -58,6 +59,11 @@ export const tasksApi = {
 
   async changeStatus(id: number, status: TaskStatus): Promise<Task> {
     const { data } = await api.patch<Resource<Task>>(`/tasks/${id}/status`, { status })
+    return data.data
+  },
+
+  async addComment(taskId: number, body: string): Promise<TaskComment> {
+    const { data } = await api.post<Resource<TaskComment>>(`/tasks/${taskId}/comments`, { body })
     return data.data
   },
 }

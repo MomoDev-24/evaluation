@@ -12,14 +12,18 @@ const tabs = [
 </script>
 
 <template>
-  <div class="inline-flex rounded-xl bg-canvas p-1" role="tablist" aria-label="Filtrer par statut">
+  <div
+    class="flex rounded-xl bg-canvas p-1 sm:inline-flex"
+    role="tablist"
+    aria-label="Filtrer par statut"
+  >
     <button
       v-for="tab in tabs"
       :key="tab.value"
       type="button"
       role="tab"
       :aria-selected="model === tab.value"
-      class="rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition"
+      class="flex-1 rounded-lg px-2 py-1.5 text-xs font-medium whitespace-nowrap transition sm:flex-none sm:px-3.5 sm:text-sm"
       :class="model === tab.value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'"
       @click="model = tab.value"
     >

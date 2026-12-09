@@ -161,20 +161,17 @@ function resetFilters(): void {
           {{ tasks.meta ? `${tasks.meta.total} tâche${tasks.meta.total > 1 ? 's' : ''}` : ' ' }}
         </p>
       </div>
-      <TaskStatusTabs
-        v-model="tasks.filters.status"
-        class="self-start overflow-x-auto lg:self-auto"
-      />
+      <TaskStatusTabs v-model="tasks.filters.status" class="sm:self-start lg:self-auto" />
     </header>
 
     <!-- Barre d'outils : recherche + filtres -->
-    <div class="mt-5 flex items-center gap-3">
+    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
       <SearchInput
         v-model="tasks.filters.search"
         placeholder="Rechercher par titre"
-        class="w-full max-w-xs"
+        class="w-full sm:max-w-xs"
       />
-      <div class="ml-auto flex items-center gap-2">
+      <div class="flex items-center justify-between gap-2 sm:ml-auto">
         <TaskFilterMenu
           v-model:priority="tasks.filters.priority"
           v-model:category-id="tasks.filters.category_id"
@@ -183,8 +180,7 @@ function resetFilters(): void {
         />
         <BaseButton @click="openCreate">
           <Plus class="size-4" aria-hidden="true" />
-          <span class="hidden sm:inline">Nouvelle tâche</span>
-          <span class="sr-only sm:hidden">Nouvelle tâche</span>
+          Nouvelle tâche
         </BaseButton>
       </div>
     </div>

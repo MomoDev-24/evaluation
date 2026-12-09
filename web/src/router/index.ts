@@ -31,6 +31,12 @@ const router = createRouter({
           name: 'tasks',
           component: () => import('@/views/TaskListView.vue'),
         },
+        {
+          path: 'tasks/:id(\\d+)',
+          name: 'task',
+          component: () => import('@/views/TaskDetailView.vue'),
+          props: (route) => ({ id: Number(route.params.id) }),
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: { name: 'tasks' } },
