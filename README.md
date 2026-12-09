@@ -5,7 +5,7 @@ Une entreprise crée des tâches, les affecte à ses collaborateurs et suit leur
 | Dossier | Application | Technologies |
 |---|---|---|
 | [`backend/`](backend) | API REST JSON | Laravel 13, Sanctum (jetons), MySQL |
-| `web/` | Interface web | Vue 3 (Composition API), Pinia, Vue Router — *à venir* |
+| [`web/`](web) | Interface web | Vue 3 (Composition API, TypeScript), Pinia, Vue Router, Tailwind CSS |
 | `mobile/` | Application mobile | React Native avec Expo — *à venir* |
 | [`docs/`](docs) | Conception | Architecture, base de données, endpoints, organisation du code |
 
@@ -35,6 +35,19 @@ php artisan serve             # http://localhost:8000/api
 Pour un essai sans serveur MySQL, mettre `DB_CONNECTION=sqlite` dans `.env` et supprimer les autres lignes `DB_*` : le fichier `database/database.sqlite` est utilisé.
 
 Pour repartir de données propres : `php artisan migrate:fresh --seed`.
+
+## Lancer l'interface web (`web/`)
+
+Avec l'API lancée :
+
+```bash
+cd web
+npm install
+cp .env.example .env          # VITE_API_URL=http://localhost:8000/api
+npm run dev                   # http://localhost:5173
+```
+
+Détails (fonctionnalités, organisation, stockage du jeton) dans [web/README.md](web/README.md).
 
 ## Lancer les tests
 
@@ -109,9 +122,9 @@ La liste complète des endpoints, avec les rôles autorisés et les codes de ré
 |---|---|
 | A. Conception (`docs/`) | Fait : architecture, schéma de données, endpoints et droits, organisation du code |
 | B. API Laravel | Fait : tous les endpoints du sujet, Form Requests, API Resources, Policy, pagination par 15, filtres, seeders |
-| C. Interface web Vue | À faire |
-| D. Application mobile | À faire |
-| E. Qualité et tests | Tests de l'API faits (52) ; documentation des endpoints en Markdown |
+| C. Interface web Vue | Fait : connexion et déconnexion confirmée, session expirée, liste paginée avec recherche, filtres et tri, statut rapide, création, modification, suppression confirmée, détail et commentaires, droits suivis depuis l'API, mise en page mobile, tablette et ordinateur |
+| D. Application mobile | En cours : projet Expo créé (client API, jeton dans SecureStore), écrans à faire |
+| E. Qualité et tests | Tests de l'API faits (52) ; documentation des endpoints en Markdown ; web vérifié par lint (oxlint, ESLint), Prettier et types (`vue-tsc`), sans tests automatisés |
 | F. Git et livraison | Dépôt initialisé, README et `.env.example` documentés |
 | Bonus | Filtres et tris supplémentaires faits ; CI et Docker à faire |
 
@@ -119,4 +132,5 @@ La liste complète des endpoints, avec les rôles autorisés et les codes de ré
 
 - Pas d'inscription ni de gestion des utilisateurs et catégories (hors sujet) : les données viennent des seeders.
 - Pas de suppression ou de modification des commentaires (non demandé).
+- Web : le jeton est gardé dans `localStorage` (choix et risques expliqués dans [web/README.md](web/README.md#stockage-du-jeton)).
 - Les tests tournent sur SQLite ; l'application cible MySQL. Les requêtes n'utilisent pas de fonction propre à un moteur.
