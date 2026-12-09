@@ -1,0 +1,15 @@
+# Fichiers d'environnement : seuls les .env.example sont versionnés
+.env
+.env.*
+!.env.example
+
+# Éditeurs et systèmes
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Dépendances (chaque application a aussi son propre .gitignore)
+node_modules/
+vendor/
