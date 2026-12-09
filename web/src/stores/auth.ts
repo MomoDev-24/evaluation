@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 import { authApi, type Credentials } from '@/api/auth'
 import { setAuthToken } from '@/api/client'
 import type { CurrentUser } from '@/types/api'
+import { useReferenceStore } from './reference'
+import { useTasksStore } from './tasks'
 
 const TOKEN_KEY = 'taches.token'
 
@@ -32,6 +34,9 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem(TOKEN_KEY, newToken)
     } else {
       localStorage.removeItem(TOKEN_KEY)
+      // Fin de session : on oublie les données de l'utilisateur précédent.
+      useTasksStore().reset()
+      useReferenceStore().reset()
     }
   }
 

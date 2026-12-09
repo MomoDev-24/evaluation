@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useAttrs } from 'vue'
+import FormField from './FormField.vue'
+import { fieldClass } from './field'
+
+/**
+ * Champ texte. La classe s'applique au bloc (mise en page) ; les autres
+ * attributs non déclarés (min, maxlength…) vont sur l'input.
+ */
+defineOptions({ inheritAttrs: false })
 
 defineProps<{
   label: string
@@ -9,27 +17,33 @@ defineProps<{
   /** Message d'erreur de validation affiché sous le champ. */
   error?: string
   required?: boolean
+  hint?: string
 }>()
 
 const model = defineModel<string>({ default: '' })
-const id = useId()
+
+const attrs = useAttrs()
+const inputAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class')),
+)
 </script>
 
 <template>
-  <div class="flex flex-col gap-1.5">
-    <label :for="id" class="text-sm font-medium text-ink">{{ label }}</label>
+  <FormField
+    v-slot="aria"
+    :class="attrs.class"
+    :label="label"
+    :error="error"
+    :required="required"
+    :hint="hint"
+  >
     <input
-      :id="id"
+      v-bind="{ ...inputAttrs, ...aria }"
       v-model="model"
       :type="type ?? 'text'"
       :placeholder="placeholder"
       :autocomplete="autocomplete"
-      :required="required"
-      :aria-invalid="!!error"
-      :aria-describedby="error ? `${id}-error` : undefined"
-      class="h-11 rounded-xl border bg-surface px-3.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none"
-      :class="error ? 'border-red-400' : 'border-line'"
+      :class="[fieldClass(error), 'h-11']"
     />
-    <p v-if="error" :id="`${id}-error`" class="text-xs text-red-600">{{ error }}</p>
-  </div>
+  </FormField>
 </template>
